@@ -2,6 +2,7 @@ package ptyproxy
 
 import (
 	"bytes"
+	"io"
 	"os/exec"
 	"strings"
 	"testing"
@@ -67,6 +68,31 @@ func TestRun_起動直後から端末サイズが伝わる(t *testing.T) {
 		t.Fatal(err)
 	}
 	if !strings.Contains(out.String(), "33 123") {
+		t.Errorf("out = %q", out.String())
+	}
+}
+
+// oneByteReader は1回の Read で1バイトずつ返し、1文字ずつのタイピングをまねる
+type oneByteReader struct{ b []byte }
+
+func (r *oneByteReader) Read(p []byte) (int, error) {
+	if len(r.b) == 0 {
+		return 0, io.EOF
+	}
+	p[0] = r.b[0]
+	r.b = r.b[1:]
+	return 1, nil
+}
+
+// 1文字ずつ届いた入力でも、登録語が子プロセスに届かないことを確認する
+func TestRun_1文字ずつの入力でも登録語が届かない(t *testing.T) {
+	cmd := exec.Command("sh", "-c", `IFS= read -r l; printf 'got:[%s]\n' "$l"`)
+	var out bytes.Buffer
+	in := &oneByteReader{b: []byte("my secret plan\n")}
+	if _, err := Run(cmd, in, &out, filter.New([]string{"secret"})); err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(out.String(), "got:[my  plan]") {
 		t.Errorf("out = %q", out.String())
 	}
 }

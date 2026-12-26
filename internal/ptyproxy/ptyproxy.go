@@ -64,13 +64,15 @@ func Run(cmd *exec.Cmd, stdin io.Reader, stdout io.Writer, f *filter.Filter) (in
 	return 0, nil
 }
 
-// copyFiltered は src から読んだ塊ごとに登録語を除いて dst へ書く。
+// copyFiltered は src から読んだ入力から登録語を除いて dst へ書く。
+// 塊をまたいでそろった登録語は、BackSpace を送って CLI の入力欄から消す。
 func copyFiltered(dst io.Writer, src io.Reader, f *filter.Filter) {
+	stream := filter.NewStream(f)
 	buf := make([]byte, 32*1024)
 	for {
 		n, err := src.Read(buf)
 		if n > 0 {
-			if _, werr := dst.Write(f.Remove(buf[:n])); werr != nil {
+			if _, werr := dst.Write(stream.Process(buf[:n])); werr != nil {
 				return
 			}
 		}

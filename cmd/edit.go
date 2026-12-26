@@ -1,7 +1,6 @@
 package cmd
 
 import (
-	"errors"
 	"os"
 	"os/exec"
 
@@ -13,7 +12,7 @@ import (
 func newEditCmd() *cobra.Command {
 	return &cobra.Command{
 		Use:   "edit",
-		Short: "登録語ファイルを $EDITOR で開く。なければ作る",
+		Short: "登録語ファイルを $EDITOR（未設定なら vi）で開く。なければ作る",
 		Args:  cobra.NoArgs,
 		RunE: func(c *cobra.Command, args []string) error {
 			path, err := words.DefaultPath()
@@ -25,10 +24,13 @@ func newEditCmd() *cobra.Command {
 	}
 }
 
-// editWords は path を editor で開く。editor は "code -w" のような引数付きでもよい。
+// defaultEditor は $EDITOR が未設定のときに使うエディタ
+const defaultEditor = "vi"
+
+// editWords は path を editor で開く。editor は "code -w" のような引数付きでもよく、空なら vi を使う。
 func editWords(editor, path string) error {
 	if editor == "" {
-		return errors.New("$EDITOR が設定されていません")
+		editor = defaultEditor
 	}
 	if err := words.Ensure(path); err != nil {
 		return err

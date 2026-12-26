@@ -78,14 +78,14 @@ aimai codex
 
 ### 4. `claude` や `codex` だけで aimai を通す（任意）
 
-alias を設定すると、`claude` や `codex` と打つだけで aimai 経由で起動します。次のスクリプトは `~/.zshrc` に alias を2行足します。同じ行がすでにあれば足しません。
+alias を設定すると、`claude` や `codex` と打つだけで aimai 経由で起動します。次のスクリプトは、`$SHELL` が zsh なら `~/.zshrc`、bash なら `~/.bashrc` に alias を2行足します。同じ行がすでにあれば足しません。
 
 ```sh
 sh scripts/setup-alias.sh
-source ~/.zshrc
+source ~/.zshrc   # bash なら source ~/.bashrc
 ```
 
-足される行は次のとおりです。対象のファイルは `ZSHRC=~/.bashrc sh scripts/setup-alias.sh` のように変えられます。
+足される行は次のとおりです。対象のファイルは `AIMAI_RC=~/.bash_profile sh scripts/setup-alias.sh` のように変えられます。fish など他のシェルでは何も書き込まずに終わるので、同じ内容を手で設定してください。
 
 ```sh
 alias claude='aimai claude'

@@ -2,6 +2,7 @@ package cmd
 
 import (
 	"bytes"
+	"os"
 	"path/filepath"
 	"reflect"
 	"strings"
@@ -39,12 +40,20 @@ func TestRoot_引数をそのまま渡す(t *testing.T) {
 	}
 }
 
-// 登録語ファイルがなければ、起動せずにパスを含むエラーを返すことを確認する
-func TestRunAgent_登録語ファイルがなければエラー(t *testing.T) {
-	path := filepath.Join(t.TempDir(), "words.txt")
-	_, err := runAgent("sh", []string{"-c", "exit 0"}, path)
-	if err == nil || !strings.Contains(err.Error(), path) {
-		t.Errorf("err = %v", err)
+// 登録語ファイルがなければ先にエディタで開き、閉じたらそのまま起動することを確認する
+func TestRunAgent_登録語ファイルがなければ編集してから起動する(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "aimai", "words.txt")
+	t.Setenv("EDITOR", "printf x >")
+	code, err := runAgent("sh", []string{"-c", "exit 0"}, path)
+	if err != nil || code != 0 {
+		t.Fatalf("code=%d err=%v", code, err)
+	}
+	b, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(b) != "x" {
+		t.Errorf("got %q", b)
 	}
 }
 

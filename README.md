@@ -43,6 +43,8 @@ chmod 600 ~/.config/aimai/words.txt
 aimai edit
 ```
 
+`words.txt` がない状態で `aimai claude` や `aimai codex` を起動すると、先に `aimai edit` と同じようにエディタが開きます。保存して閉じると、そのまま CLI が起動します。
+
 `words.txt` の例
 
 ```text

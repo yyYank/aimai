@@ -4,6 +4,7 @@ package cmd
 import (
 	"errors"
 	"fmt"
+	"io/fs"
 	"os"
 	"os/exec"
 
@@ -65,7 +66,13 @@ func newAgentCmd(name string) *cobra.Command {
 }
 
 // runAgent は登録語を読み込み、name の CLI を PTY 越しに起動する。
+// 登録語ファイルがなければ、先に edit と同じようにエディタで開く。
 func runAgent(name string, args []string, wordsPath string) (int, error) {
+	if _, err := os.Stat(wordsPath); errors.Is(err, fs.ErrNotExist) {
+		if err := editWords(os.Getenv("EDITOR"), wordsPath); err != nil {
+			return 0, err
+		}
+	}
 	ws, err := words.Load(wordsPath)
 	if err != nil {
 		return 0, err

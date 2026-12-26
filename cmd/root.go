@@ -39,6 +39,7 @@ func newRootCmd() *cobra.Command {
 		root.AddCommand(newAgentCmd(name))
 	}
 	root.AddCommand(newEditCmd())
+	root.AddCommand(newAliasCmd())
 	return root
 }
 

@@ -6,6 +6,8 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/creack/pty"
+
 	"github.com/yyYank/aimai/internal/filter"
 )
 
@@ -45,5 +47,26 @@ func TestRun_起動できなければエラー(t *testing.T) {
 	cmd := exec.Command("aimai-no-such-command")
 	if _, err := Run(cmd, strings.NewReader(""), &bytes.Buffer{}, filter.New(nil)); err == nil {
 		t.Error("err = nil")
+	}
+}
+
+// 入力が端末のとき、子プロセスが起動直後から同じ端末サイズを読めることを確認する
+func TestRun_起動直後から端末サイズが伝わる(t *testing.T) {
+	ptmx, tty, err := pty.Open()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer ptmx.Close()
+	defer tty.Close()
+	if err := pty.Setsize(tty, &pty.Winsize{Rows: 33, Cols: 123}); err != nil {
+		t.Fatal(err)
+	}
+	cmd := exec.Command("stty", "size")
+	var out bytes.Buffer
+	if _, err := Run(cmd, tty, &out, filter.New(nil)); err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(out.String(), "33 123") {
+		t.Errorf("out = %q", out.String())
 	}
 }

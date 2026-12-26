@@ -37,6 +37,12 @@ touch ~/.config/aimai/words.txt
 chmod 600 ~/.config/aimai/words.txt
 ```
 
+`aimai edit` を使うと、このファイルを `$EDITOR` で開けます。ファイルがなければ、権限 600 で作ってから開きます。
+
+```sh
+aimai edit
+```
+
 `words.txt` の例
 
 ```text

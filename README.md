@@ -76,6 +76,24 @@ aimai codex
 
 起動後は公式 CLI の画面でそのまま操作できます。aimai は疑似端末（PTY）を介して入力テキストを処理し、制御キーや画面出力はそのまま中継します。照合と削除はローカルで行い、フィルター用の API キーは必要ありません。
 
+### 4. `claude` や `codex` だけで aimai を通す（任意）
+
+alias を設定すると、`claude` や `codex` と打つだけで aimai 経由で起動します。次のスクリプトは `~/.zshrc` に alias を2行足します。同じ行がすでにあれば足しません。
+
+```sh
+sh scripts/setup-alias.sh
+source ~/.zshrc
+```
+
+足される行は次のとおりです。対象のファイルは `ZSHRC=~/.bashrc sh scripts/setup-alias.sh` のように変えられます。
+
+```sh
+alias claude='aimai claude'
+alias codex='aimai codex'
+```
+
+aimai を通さずに起動したいときは、`command claude` のように実行します。
+
 ## 除去できないケース
 
 aimai が確認するのは、端末から CLI に渡る途中のテキストです。CLI が送信する最終的なプロンプト全体は検査しません。

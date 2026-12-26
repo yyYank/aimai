@@ -70,3 +70,21 @@ func TestRoot_引数なしはヘルプ(t *testing.T) {
 		t.Errorf("out = %q", out.String())
 	}
 }
+
+// 起動の前に、登録語の件数と CLI 名を渡してスプラッシュを出すことを確認する
+func TestRunAgent_起動前にスプラッシュを出す(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "words.txt")
+	if err := os.WriteFile(path, []byte("a\nb\nc\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	var gotWords int
+	var gotName string
+	playSplash = func(words int, name string) { gotWords, gotName = words, name }
+	t.Cleanup(func() { playSplash = defaultSplash })
+	if _, err := runAgent("sh", []string{"-c", "exit 0"}, path); err != nil {
+		t.Fatal(err)
+	}
+	if gotWords != 3 || gotName != "sh" {
+		t.Errorf("words=%d name=%q", gotWords, gotName)
+	}
+}

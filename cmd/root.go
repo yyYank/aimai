@@ -78,6 +78,7 @@ func runAgent(name string, args []string, wordsPath string) (int, error) {
 	if err != nil {
 		return 0, err
 	}
+	playSplash(len(ws), name)
 	c := exec.Command(name, args...)
 	return ptyproxy.Run(c, os.Stdin, os.Stdout, filter.New(ws))
 }

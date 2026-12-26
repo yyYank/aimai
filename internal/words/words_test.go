@@ -68,3 +68,33 @@ func TestDefaultPath_ホーム配下のconfig(t *testing.T) {
 		t.Errorf("got %q", got)
 	}
 }
+
+// ファイルがなければディレクトリごと作り、権限を 600 にすることを確認する
+func TestEnsure_なければ600で作る(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "a", "b", "words.txt")
+	if err := Ensure(path); err != nil {
+		t.Fatal(err)
+	}
+	info, err := os.Stat(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if info.Mode().Perm() != 0o600 {
+		t.Errorf("perm = %v", info.Mode().Perm())
+	}
+}
+
+// ファイルがあれば内容を変えないことを確認する
+func TestEnsure_既存の内容は残す(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "words.txt")
+	if err := os.WriteFile(path, []byte("青空商事\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := Ensure(path); err != nil {
+		t.Fatal(err)
+	}
+	b, _ := os.ReadFile(path)
+	if string(b) != "青空商事\n" {
+		t.Errorf("got %q", b)
+	}
+}

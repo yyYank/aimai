@@ -47,3 +47,15 @@ func DefaultPath() (string, error) {
 	}
 	return filepath.Join(home, ".config", "aimai", "words.txt"), nil
 }
+
+// Ensure は path がなければ、ディレクトリを 700、ファイルを 600 で作る。あれば何もしない。
+func Ensure(path string) error {
+	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
+		return err
+	}
+	f, err := os.OpenFile(path, os.O_RDONLY|os.O_CREATE, 0o600)
+	if err != nil {
+		return fmt.Errorf("設定ファイルを作れません: %s: %w", path, err)
+	}
+	return f.Close()
+}

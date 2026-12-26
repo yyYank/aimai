@@ -37,6 +37,7 @@ func newRootCmd() *cobra.Command {
 	for _, name := range agents {
 		root.AddCommand(newAgentCmd(name))
 	}
+	root.AddCommand(newEditCmd())
 	return root
 }
 

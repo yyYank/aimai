@@ -18,12 +18,11 @@ CLI の入力欄には次の文が届きます。
 
 ### 1. インストール
 
-`aimai` の実行ファイルを PATH の通ったディレクトリに置きます。以下は macOS・Linux で `~/.local/bin` を使う例です。
-
 ```sh
-mkdir -p ~/.local/bin
-install -m 755 ./aimai ~/.local/bin/aimai
+go install github.com/yyYank/aimai@latest
 ```
+
+`$(go env GOPATH)/bin` に PATH が通っていれば、そのまま `aimai` で起動できます。
 
 利用する公式 CLI はあらかじめインストールし、通常どおりログインしておきます。
 
